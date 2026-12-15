@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Geist } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/auth";
 import Navbar from "@/components/Navbar";
 import { cn } from "@/lib/utils";
 

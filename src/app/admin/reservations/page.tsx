@@ -1,7 +1,6 @@
-export default function PlaceholderPage() {
-  return (
-    <div className="p-10 text-center text-slate-600">
-      Halaman ini sedang dalam tahap pengembangan oleh tim.
-    </div>
-  );
+import { redirect } from "next/navigation";
+
+// Navbar menaut ke /admin/reservations; daftar pengajuan ada di /admin.
+export default function AdminReservationsPage() {
+  redirect("/admin");
 }

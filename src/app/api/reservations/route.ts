@@ -57,8 +57,6 @@ export async function POST(request: Request) {
 
   const reservationDate = new Date(`${date}T00:00:00.000Z`);
 
-  // shortcut: cek-lalu-simpan tanpa lock, dua request bersamaan bisa lolos; upgrade ke transaksi Serializable bila perlu.
-  // shortcut: jumlah peserta hanya divalidasi, tidak disimpan (skema belum punya kolom attendees).
   const conflict = await prisma.reservation.findFirst({
     where: {
       facilityId,

@@ -176,7 +176,7 @@ export default function LoginPage() {
       <div className="hidden lg:block lg:w-1/2 p-5">
         <div className="relative w-full h-full rounded-[2.5rem] rounded-tl-[6rem] overflow-hidden shadow-2xl">
           <img
-            src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=80"
+            src="/images/kampus-itg.jpeg"
             alt="Gedung Kampus"
             className="w-full h-full object-cover"
           />

@@ -262,7 +262,9 @@ export default function RoomsClient({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredRooms.map((room, index) => {
               const photo =
-                room.imageUrl && room.imageUrl.startsWith("http")
+                room.imageUrl &&
+                (room.imageUrl.startsWith("http") ||
+                  room.imageUrl.startsWith("/"))
                   ? room.imageUrl
                   : FALLBACK_IMAGES[index % FALLBACK_IMAGES.length];
 

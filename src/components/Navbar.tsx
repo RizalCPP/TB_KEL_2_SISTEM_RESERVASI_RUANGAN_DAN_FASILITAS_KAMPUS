@@ -9,7 +9,12 @@ export default function Navbar({ session }: { session: SessionPayload | null }) 
   const pathname = usePathname();
   const router = useRouter();
 
-  if (!session || pathname === "/login" || pathname === "/register") {
+  if (
+    !session ||
+    pathname === "/login" ||
+    pathname === "/register" ||
+    pathname.endsWith("/print")
+  ) {
     return null;
   }
 
@@ -22,7 +27,7 @@ export default function Navbar({ session }: { session: SessionPayload | null }) 
   const isActive = (path: string) => pathname.startsWith(path);
 
   return (
-    <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-100">
+    <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-100 print:hidden">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-18 py-3.5 flex items-center justify-between">
         {/* Logo Brand */}
         <Link

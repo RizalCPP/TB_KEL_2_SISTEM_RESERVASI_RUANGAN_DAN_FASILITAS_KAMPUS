@@ -20,7 +20,7 @@ async function FacilitiesContent() {
 
 export default function AdminFacilitiesPage() {
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
+    <main className="mx-auto max-w-6xl px-4 py-8">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-bold">Kelola Master Ruangan</h1>
         <Link

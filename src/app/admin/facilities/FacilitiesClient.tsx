@@ -140,7 +140,7 @@ export default function FacilitiesClient({
             </tr>
           </thead>
           <tbody className="divide-y">
-            {initialFacilities.map((item) => (
+            {filteredFacilities.map((item) => (
               <tr key={item.id}>
                 <td className="px-4 py-3 font-medium">{item.name}</td>
                 <td className="px-4 py-3">{item.building}</td>
@@ -224,7 +224,7 @@ export default function FacilitiesClient({
             />
             <input
               type="text"
-              placeholder="URL Foto Ruangan"
+              placeholder="URL Foto (/image/aula.webp atau https://...)"
               value={form.imageUrl}
               onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
               className="w-full rounded-lg border px-3 py-2 text-sm"

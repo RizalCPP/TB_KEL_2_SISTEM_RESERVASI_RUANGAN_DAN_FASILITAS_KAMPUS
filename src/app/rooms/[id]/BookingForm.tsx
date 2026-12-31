@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { nowWib } from "@/lib/wib";
 
 const inputCls =
   "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20";
@@ -46,7 +47,7 @@ export default function BookingForm({
     }
   }
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = nowWib().slice(0, 10);
   const msgCls = {
     ok: "bg-emerald-50 text-emerald-700 border-emerald-200",
     error: "bg-red-50 text-red-700 border-red-200",

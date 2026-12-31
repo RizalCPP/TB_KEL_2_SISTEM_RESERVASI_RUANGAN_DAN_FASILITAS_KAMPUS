@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, MapPin, Users, CheckCircle2, CalendarClock } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { nowWib } from "@/lib/wib";
 import BookingForm from "./BookingForm";
 
 const FALLBACK_IMAGE =
@@ -26,7 +27,7 @@ async function RoomDetail({ params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
   if (!session) redirect("/login");
 
-  const today = new Date(new Date().toISOString().slice(0, 10) + "T00:00:00.000Z");
+  const today = new Date(nowWib().slice(0, 10) + "T00:00:00.000Z");
   const facility = await prisma.facility.findUnique({
     where: { id: facilityId },
     include: {

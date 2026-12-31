@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { nowWib } from "@/lib/wib";
 
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -28,7 +29,13 @@ export async function POST(request: Request) {
   if (!Number.isInteger(facilityId) || !Number.isInteger(attendees) || attendees < 1) {
     return NextResponse.json({ error: "Ruangan atau jumlah peserta tidak valid." }, { status: 400 });
   }
-  if (!DATE_RE.test(date) || Number.isNaN(Date.parse(date))) {
+  const reservationDate = new Date(`${date}T00:00:00.000Z`);
+  // Tanggal seperti 31 Februari digeser JS ke Maret, jadi hasilnya dicocokkan lagi dengan input.
+  if (
+    !DATE_RE.test(date) ||
+    Number.isNaN(reservationDate.getTime()) ||
+    reservationDate.toISOString().slice(0, 10) !== date
+  ) {
     return NextResponse.json({ error: "Tanggal tidak valid." }, { status: 400 });
   }
   if (!TIME_RE.test(startTime) || !TIME_RE.test(endTime)) {
@@ -40,8 +47,8 @@ export async function POST(request: Request) {
   if (!purpose) {
     return NextResponse.json({ error: "Keperluan kegiatan wajib diisi." }, { status: 400 });
   }
-  if (date < new Date().toISOString().slice(0, 10)) {
-    return NextResponse.json({ error: "Tanggal tidak boleh di masa lalu." }, { status: 400 });
+  if (`${date} ${startTime}` < nowWib().slice(0, 16)) {
+    return NextResponse.json({ error: "Waktu mulai sudah lewat. Pilih tanggal atau jam lain." }, { status: 400 });
   }
 
   const facility = await prisma.facility.findUnique({ where: { id: facilityId } });
@@ -55,17 +62,35 @@ export async function POST(request: Request) {
     );
   }
 
-  const reservationDate = new Date(`${date}T00:00:00.000Z`);
+  const { conflict, reservation } = await prisma.$transaction(async (tx) => {
+    // Kunci baris ruangan supaya pengajuan serentak ke ruangan yang sama diproses bergantian.
+    await tx.$queryRaw`SELECT id FROM facilities WHERE id = ${facilityId} FOR UPDATE`;
 
-  const conflict = await prisma.reservation.findFirst({
-    where: {
-      facilityId,
-      reservationDate,
-      status: { in: ["PENDING", "APPROVED"] },
-      startTime: { lt: endTime },
-      endTime: { gt: startTime },
-    },
+    const conflict = await tx.reservation.findFirst({
+      where: {
+        facilityId,
+        reservationDate,
+        status: { in: ["PENDING", "APPROVED"] },
+        startTime: { lt: endTime },
+        endTime: { gt: startTime },
+      },
+    });
+    if (conflict) return { conflict };
+
+    const reservation = await tx.reservation.create({
+      data: {
+        userId: session.userId,
+        facilityId,
+        reservationDate,
+        startTime,
+        endTime,
+        purpose,
+        status: "PENDING",
+      },
+    });
+    return { reservation };
   });
+
   if (conflict) {
     return NextResponse.json(
       {
@@ -74,18 +99,6 @@ export async function POST(request: Request) {
       { status: 409 }
     );
   }
-
-  const reservation = await prisma.reservation.create({
-    data: {
-      userId: session.userId,
-      facilityId,
-      reservationDate,
-      startTime,
-      endTime,
-      purpose,
-      status: "PENDING",
-    },
-  });
 
   return NextResponse.json(reservation, { status: 201 });
 }

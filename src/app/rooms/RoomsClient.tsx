@@ -44,8 +44,19 @@ export default function RoomsClient({
   const [minCapacity, setMinCapacity] = useState<number>(0);
 
   const buildings = useMemo(() => {
-    const unique = Array.from(new Set(initialRooms.map((r) => r.building)));
-    return unique.sort();
+    const map = new Map<string, string>();
+    for (const r of initialRooms) {
+      const normalizedKey = r.building.trim().toLowerCase();
+      if (!map.has(normalizedKey)) {
+        const label = r.building
+          .trim()
+          .replace(/\b\w/g, (char) => char.toUpperCase());
+        map.set(normalizedKey, label);
+      }
+    }
+    return Array.from(map.entries())
+      .map(([value, label]) => ({ value, label }))
+      .sort((a, b) => a.label.localeCompare(b.label));
   }, [initialRooms]);
 
   const filteredRooms = useMemo(() => {
@@ -56,7 +67,8 @@ export default function RoomsClient({
         room.building.toLowerCase().includes(searchQuery.toLowerCase());
 
       const matchBuilding =
-        selectedBuilding === "ALL" || room.building === selectedBuilding;
+        selectedBuilding === "ALL" ||
+        room.building.trim().toLowerCase() === selectedBuilding;
 
       const matchCapacity = room.capacity >= minCapacity;
 
@@ -181,8 +193,8 @@ export default function RoomsClient({
               >
                 <option value="ALL">Semua Gedung Kampus</option>
                 {buildings.map((b) => (
-                  <option key={b} value={b}>
-                    {b}
+                  <option key={b.value} value={b.value}>
+                    {b.label}
                   </option>
                 ))}
               </select>

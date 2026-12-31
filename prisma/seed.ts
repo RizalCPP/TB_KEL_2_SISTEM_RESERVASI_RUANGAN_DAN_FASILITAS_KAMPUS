@@ -50,6 +50,7 @@ async function main() {
       building: "Gedung Rektorat Lt. 3",
       capacity: 300,
       amenities: "Panggung Utama, Sound System Full, 2 Proyektor Layar Lebar, AC Sentral, Wi-Fi",
+      imageUrl: "/images/aula-gedung.webp", // sesuaikan nama file & ekstensinya di public/images
       isActive: true,
     },
     {
@@ -57,6 +58,7 @@ async function main() {
       building: "Gedung Teknik Informatika Lt. 2",
       capacity: 40,
       amenities: "40 Unit PC Core i7, Smart TV 75 Inch, Papan Tulis Kaca, AC, LAN & Wi-Fi",
+      imageUrl: "/images/lab-komputer.webp", // sesuaikan nama file & ekstensinya di public/images
       isActive: true,
     },
     {
@@ -64,6 +66,7 @@ async function main() {
       building: "Gedung B Lt. 1",
       capacity: 80,
       amenities: "Kursi Teater, Proyektor, Mikrofon Wireless (2 unit), AC",
+      imageUrl: "/images/ruang-pascasarjana.webp", // sesuaikan nama file & ekstensinya di public/images
       isActive: true,
     },
     {
@@ -71,6 +74,7 @@ async function main() {
       building: "Gedung B Lt. 2",
       capacity: 45,
       amenities: "Proyektor, Whiteboard, Kipas Angin & AC, Stop Kontak Tiap Baris",
+      imageUrl: "/images/ruang-kelas.webp", // sesuaikan nama file & ekstensinya di public/images
       isActive: true,
     },
     {
@@ -78,6 +82,7 @@ async function main() {
       building: "Gedung Student Center",
       capacity: 150,
       amenities: "Papan Skor Digital, Sound System Lapangan, Ruang Ganti, Tribun Penonton",
+      imageUrl: "/images/lapangan-futsal.webp", // sesuaikan nama file & ekstensinya di public/images
       isActive: true,
     },
   ];

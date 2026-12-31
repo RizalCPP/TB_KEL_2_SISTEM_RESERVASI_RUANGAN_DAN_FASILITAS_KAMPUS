@@ -27,8 +27,20 @@ export async function POST(req: Request) {
     });
 
     if (existingUser) {
+      if (existingUser.email === email && existingUser.identityNumber === identityNumber) {
+        return NextResponse.json(
+          { message: `Registrasi gagal, email ${email} dan NIM/NIP ${identityNumber} sudah digunakan.` },
+          { status: 409 }
+        );
+      }
+      if (existingUser.email === email) {
+        return NextResponse.json(
+          { message: `Registrasi gagal, email ${email} sudah digunakan.` },
+          { status: 409 }
+        );
+      }
       return NextResponse.json(
-        { message: "Email atau NIM/NIP sudah terdaftar." },
+        { message: `Registrasi gagal, NIM/NIP ${identityNumber} sudah digunakan.` },
         { status: 409 }
       );
     }

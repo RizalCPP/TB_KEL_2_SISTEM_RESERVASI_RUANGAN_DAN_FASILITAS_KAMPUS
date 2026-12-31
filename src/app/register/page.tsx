@@ -44,7 +44,7 @@ export default function RegisterPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || "Registrasi gagal.");
+        setError(data.message || data.error || "Registrasi gagal.");
         setLoading(false);
         return;
       }

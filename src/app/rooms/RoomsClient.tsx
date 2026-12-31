@@ -113,7 +113,7 @@ export default function RoomsClient({
           <div className="lg:col-span-6 relative">
             <div className="relative h-75 sm:h-90 w-full rounded-[2rem] rounded-tl-[5.5rem] overflow-hidden shadow-2xl shadow-slate-200/80 border-4 border-white">
               <img
-                src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1200&q=80"
+                src="/images/kampus-itg.jpeg"
                 alt="Fasilitas Gedung Kampus"
                 className="w-full h-full object-cover"
               />

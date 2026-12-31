@@ -97,15 +97,15 @@ export default function Navbar({ session }: { session: SessionPayload | null }) 
                 )}
               </Link>
               <Link
-                href="/admin/rooms"
+                href="/admin/facilities"
                 className={`relative py-1 transition-colors ${
-                  isActive("/admin/rooms")
+                  isActive("/admin/facilities")
                     ? "text-slate-900 font-semibold"
                     : "text-slate-500 hover:text-slate-900"
                 }`}
               >
                 Kelola Ruangan
-                {isActive("/admin/rooms") && (
+                {isActive("/admin/facilities") && (
                   <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-blue-600" />
                 )}
               </Link>

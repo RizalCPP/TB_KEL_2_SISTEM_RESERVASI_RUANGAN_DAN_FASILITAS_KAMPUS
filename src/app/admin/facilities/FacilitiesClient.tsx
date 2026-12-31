@@ -131,46 +131,54 @@ export default function FacilitiesClient({
         <table className="w-full text-left text-sm">
           <thead className="border-b bg-gray-50 text-gray-700">
             <tr>
-              <th className="px-4 py-3">Nama Ruangan</th>
-              <th className="px-4 py-3">Gedung</th>
-              <th className="px-4 py-3">Kapasitas</th>
+              <th className="px-4 py-3 whitespace-nowrap">Nama Ruangan</th>
+              <th className="px-4 py-3 whitespace-nowrap">Gedung</th>
+              <th className="px-4 py-3 whitespace-nowrap">Kapasitas</th>
               <th className="px-4 py-3">Fasilitas</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3 text-right">Aksi</th>
+              <th className="px-4 py-3 text-center whitespace-nowrap">Status</th>
+              <th className="px-4 py-3 text-right whitespace-nowrap">Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y">
             {filteredFacilities.map((item) => (
-              <tr key={item.id}>
-                <td className="px-4 py-3 font-medium">{item.name}</td>
-                <td className="px-4 py-3">{item.building}</td>
-                <td className="px-4 py-3">{item.capacity} orang</td>
-                <td className="px-4 py-3">{item.amenities || "-"}</td>
-                <td className="px-4 py-3">
+              <tr key={item.id} className="hover:bg-gray-50/60 transition-colors">
+                <td className="px-4 py-3 font-medium text-gray-900">
+                  {item.name}
+                </td>
+                <td className="px-4 py-3 text-gray-700">{item.building}</td>
+                <td className="px-4 py-3 text-gray-700 whitespace-nowrap">
+                  {item.capacity} orang
+                </td>
+                <td className="px-4 py-3 text-gray-600 max-w-xs">
+                  {item.amenities || "-"}
+                </td>
+                <td className="px-4 py-3 text-center whitespace-nowrap">
                   <button
                     onClick={() => handleToggleActive(item)}
-                    className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                    className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                       item.isActive
-                        ? "bg-green-100 text-green-800"
-                        : "bg-gray-200 text-gray-700"
+                        ? "bg-green-100 text-green-800 hover:bg-green-200"
+                        : "bg-gray-200 text-gray-700 hover:bg-gray-300"
                     }`}
                   >
                     {item.isActive ? "Aktif" : "Nonaktif"}
                   </button>
                 </td>
-                <td className="space-x-2 px-4 py-3 text-right">
-                  <button
-                    onClick={() => openEditModal(item)}
-                    className="rounded border px-3 py-1 text-xs font-medium hover:bg-gray-100"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    onClick={() => handleDelete(item.id)}
-                    className="rounded border border-red-200 px-3 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
-                  >
-                    Hapus
-                  </button>
+                <td className="px-4 py-3 whitespace-nowrap">
+                  <div className="flex items-center justify-end gap-2">
+                    <button
+                      onClick={() => openEditModal(item)}
+                      className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100 transition-colors"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => handleDelete(item.id)}
+                      className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors"
+                    >
+                      Hapus
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}

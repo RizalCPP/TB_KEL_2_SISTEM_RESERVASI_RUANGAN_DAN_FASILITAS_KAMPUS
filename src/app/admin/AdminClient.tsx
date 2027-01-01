@@ -20,6 +20,8 @@ export interface AdminReservation {
 }
 
 const FILTERS = ["ALL", "PENDING", "APPROVED", "REJECTED", "CANCELLED"] as const;
+const STATUS_OPTIONS: Status[] = ["PENDING", "APPROVED", "REJECTED", "CANCELLED"];
+
 const BADGE: Record<Status, string> = {
   PENDING: "bg-amber-100 text-amber-700",
   APPROVED: "bg-emerald-100 text-emerald-700",
@@ -35,6 +37,11 @@ export default function AdminClient({ reservations }: { reservations: AdminReser
   const [rejecting, setRejecting] = useState<AdminReservation | null>(null);
   const [note, setNote] = useState("");
 
+  // State untuk modal Edit Status
+  const [editing, setEditing] = useState<AdminReservation | null>(null);
+  const [editStatus, setEditStatus] = useState<Status>("PENDING");
+  const [editNote, setEditNote] = useState("");
+
   const count = (s: Status) => reservations.filter((r) => r.status === s).length;
   const stats = [
     { label: "Total Pengajuan", value: reservations.length },
@@ -43,7 +50,7 @@ export default function AdminClient({ reservations }: { reservations: AdminReser
   ];
   const shown = filter === "ALL" ? reservations : reservations.filter((r) => r.status === filter);
 
-  async function decide(id: number, status: "APPROVED" | "REJECTED", adminNote = "") {
+  async function decide(id: number, status: Status, adminNote = "") {
     setBusyId(id);
     setError("");
     try {
@@ -58,6 +65,8 @@ export default function AdminClient({ reservations }: { reservations: AdminReser
       } else {
         setRejecting(null);
         setNote("");
+        setEditing(null);
+        setEditNote("");
       }
       router.refresh();
     } catch {
@@ -65,6 +74,13 @@ export default function AdminClient({ reservations }: { reservations: AdminReser
     } finally {
       setBusyId(null);
     }
+  }
+
+  function openEditModal(r: AdminReservation) {
+    setError("");
+    setEditing(r);
+    setEditStatus(r.status);
+    setEditNote(r.adminNote ?? "");
   }
 
   return (
@@ -125,11 +141,19 @@ export default function AdminClient({ reservations }: { reservations: AdminReser
                   <td className="px-4 py-3 max-w-xs">{r.purpose}{r.adminNote && <p className="text-xs text-slate-500 mt-1">Catatan: {r.adminNote}</p>}</td>
                   <td className="px-4 py-3"><span className={`text-xs font-medium rounded-full px-2 py-0.5 ${BADGE[r.status]}`}>{r.status}</span></td>
                   <td className="px-4 py-3">
-                    {r.status === "PENDING" && (
+                    {r.status === "PENDING" ? (
                       <div className="flex gap-2">
                         <button disabled={busyId === r.id} onClick={() => decide(r.id, "APPROVED")} className="rounded-lg bg-emerald-600 text-white text-xs font-semibold px-3 py-1.5 disabled:opacity-50">Setujui</button>
                         <button disabled={busyId === r.id} onClick={() => { setRejecting(r); setNote(""); }} className="rounded-lg bg-red-600 text-white text-xs font-semibold px-3 py-1.5 disabled:opacity-50">Tolak</button>
                       </div>
+                    ) : (
+                      <button
+                        disabled={busyId === r.id}
+                        onClick={() => openEditModal(r)}
+                        className="rounded-lg border border-slate-200 bg-white hover:border-blue-400 hover:text-blue-600 text-slate-700 text-xs font-semibold px-3 py-1.5 whitespace-nowrap transition-colors disabled:opacity-50"
+                      >
+                        Edit Status
+                      </button>
                     )}
                   </td>
                 </tr>
@@ -139,6 +163,7 @@ export default function AdminClient({ reservations }: { reservations: AdminReser
         </div>
       </div>
 
+      {/* Modal Tolak Pengajuan */}
       {rejecting && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4" role="dialog" aria-modal="true">
           <div className="bg-white rounded-3xl p-6 w-full max-w-md space-y-4 shadow-xl">
@@ -159,6 +184,60 @@ export default function AdminClient({ reservations }: { reservations: AdminReser
                 className="rounded-xl bg-red-600 text-white text-sm font-semibold px-4 py-2 disabled:opacity-50"
               >
                 Tolak
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Edit Status */}
+      {editing && (
+        <div className="fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+          <div className="bg-white rounded-3xl p-6 w-full max-w-md space-y-4 shadow-xl">
+            <h2 className="text-lg font-semibold text-slate-900">Edit Status Pengajuan</h2>
+            <p className="text-sm text-slate-600">
+              {editing.userName} · {editing.facilityName} · {editing.date} ({editing.startTime}–{editing.endTime})
+            </p>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-slate-700">Status Baru</label>
+              <select
+                value={editStatus}
+                onChange={(e) => setEditStatus(e.target.value as Status)}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500 bg-white"
+              >
+                {STATUS_OPTIONS.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-slate-700">
+                Catatan Admin {editStatus === "REJECTED" ? "(Wajib)" : "(Opsional)"}
+              </label>
+              <textarea
+                value={editNote}
+                onChange={(e) => setEditNote(e.target.value)}
+                rows={3}
+                placeholder="Tambahkan alasan atau keterangan perubahan status..."
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500"
+              />
+            </div>
+
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={() => setEditing(null)}
+                className="rounded-xl border border-slate-200 text-sm px-4 py-2"
+              >
+                Batal
+              </button>
+              <button
+                disabled={(editStatus === "REJECTED" && !editNote.trim()) || busyId === editing.id}
+                onClick={() => decide(editing.id, editStatus, editNote)}
+                className="rounded-xl bg-blue-600 text-white text-sm font-semibold px-4 py-2 disabled:opacity-50"
+              >
+                {busyId === editing.id ? "Menyimpan..." : "Simpan Perubahan"}
               </button>
             </div>
           </div>

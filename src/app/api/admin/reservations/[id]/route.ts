@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
+const ALLOWED_STATUSES = ["PENDING", "APPROVED", "REJECTED", "CANCELLED"] as const;
+type AllowedStatus = (typeof ALLOWED_STATUSES)[number];
+
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -24,27 +27,69 @@ export async function PATCH(
     return NextResponse.json({ error: "Payload tidak valid." }, { status: 400 });
   }
 
-  const { status } = body;
+  const status = body.status as AllowedStatus | undefined;
   const adminNote = (body.adminNote ?? "").trim();
-  if (status !== "APPROVED" && status !== "REJECTED") {
-    return NextResponse.json({ error: "Status harus APPROVED atau REJECTED." }, { status: 400 });
+
+  if (!status || !ALLOWED_STATUSES.includes(status)) {
+    return NextResponse.json(
+      { error: "Status harus PENDING, APPROVED, REJECTED, atau CANCELLED." },
+      { status: 400 }
+    );
   }
   if (status === "REJECTED" && !adminNote) {
-    return NextResponse.json({ error: "Catatan penolakan wajib diisi." }, { status: 400 });
-  }
-
-  // updateMany + status PENDING di where: cegah menimpa reservasi yang baru dibatalkan user.
-  const result = await prisma.reservation.updateMany({
-    where: { id: reservationId, status: "PENDING" },
-    data: { status, adminNote: adminNote || null },
-  });
-  if (result.count === 0) {
-    const exists = await prisma.reservation.findUnique({ where: { id: reservationId } });
     return NextResponse.json(
-      { error: exists ? "Reservasi sudah tidak berstatus PENDING." : "Reservasi tidak ditemukan." },
-      { status: exists ? 409 : 404 }
+      { error: "Catatan penolakan wajib diisi." },
+      { status: 400 }
     );
   }
 
-  return NextResponse.json({ id: reservationId, status, adminNote: adminNote || null });
+  const existing = await prisma.reservation.findUnique({
+    where: { id: reservationId },
+  });
+  if (!existing) {
+    return NextResponse.json(
+      { error: "Reservasi tidak ditemukan." },
+      { status: 404 }
+    );
+  }
+
+  // Jika diaktifkan kembali ke APPROVED atau PENDING, pastikan tidak bentrok jadwal lain
+  if (
+    (status === "APPROVED" || status === "PENDING") &&
+    existing.status !== "APPROVED" &&
+    existing.status !== "PENDING"
+  ) {
+    const conflict = await prisma.reservation.findFirst({
+      where: {
+        id: { not: reservationId },
+        facilityId: existing.facilityId,
+        reservationDate: existing.reservationDate,
+        status: { in: ["PENDING", "APPROVED"] },
+        startTime: { lt: existing.endTime },
+        endTime: { gt: existing.startTime },
+      },
+    });
+    if (conflict) {
+      return NextResponse.json(
+        {
+          error: `Tidak dapat mengubah status karena jadwal bentrok dengan reservasi lain (${conflict.startTime}–${conflict.endTime}).`,
+        },
+        { status: 409 }
+      );
+    }
+  }
+
+  const updated = await prisma.reservation.update({
+    where: { id: reservationId },
+    data: {
+      status,
+      adminNote: adminNote || null,
+    },
+  });
+
+  return NextResponse.json({
+    id: updated.id,
+    status: updated.status,
+    adminNote: updated.adminNote,
+  });
 }
